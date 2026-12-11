@@ -1,0 +1,177 @@
+# OdooESY Ready — CI
+#
+# Mirrors the local release gate EXACTLY (see BUILD-LOG.md, Phases 2-4):
+#   1. fresh DB, Arabic loaded FIRST:  -i base --load-language=ar_001
+#      then activate en_US (load-language leaves it inactive, which makes
+#      core context_get silently override English user preferences with
+#      the company language — the English UI would be unreachable)
+#   2. plain install of all 29 addons  -> fail on any ERROR/CRITICAL in log
+#   3. second fresh DB, same language-first order + plain install, then a
+#      scoped update of only the 29 addons with --test-enable
+#      -> fail unless the summary is "0 failed, 0 error(s)"
+# A report-rendering server is started for step 3 (wkhtmltopdf needs a
+# live server via the `report.url` parameter — Phase 3A lesson).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  ADDONS: construction_real_estate,esy_admin_tools,esy_approvals,esy_dashboard,esy_helpdesk,esy_sale_contract,flousflow_accounting,flousflow_receipt_books,flousflow_whatsapp,flousflow_whatsapp_meta,flousflow_zatca,international_procurement,minimalism_theme,mohammed_home_launcher,mohammed_hr,mohammed_whatsapp_community,mohammed_whatsapp_enterprise,odoo_auto_direction,odoo_esy_brand,odoo_gpt_chat,odoo_whatsapp_integration,purple_checkbox_theme,sale_return_manager,sale_stock_by_warehouse,telegram_bot_m2o,travel_tourism,warehouse_physical_count,whatsapp_connector
+
+jobs:
+  lint:
+    name: Lint (python compile + XML well-formedness)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile all addon python
+        run: python -m compileall -q odoo-dev/custom-addons
+      - name: XML well-formedness
+        run: |
+          python - <<'EOF'
+          import os, sys, xml.etree.ElementTree as ET
+          bad = []
+          for root, dirs, files in os.walk('odoo-dev/custom-addons'):
+              dirs[:] = [d for d in dirs if d != '__pycache__']
+              for f in files:
+                  if f.endswith('.xml'):
+                      p = os.path.join(root, f)
+                      try:
+                          ET.parse(p)
+                      except Exception as e:
+                          bad.append((p, str(e)))
+          for p, e in bad:
+              print('BAD XML:', p, e)
+          sys.exit(1 if bad else 0)
+          EOF
+
+  odoo:
+    name: Odoo 19 install + full test gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo_ci_pw
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odoo" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: System packages (wkhtmltopdf for PDF report tests)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev build-essential \
+            libxml2-dev libxslt1-dev libldap2-dev libsasl2-dev libjpeg-dev \
+            zlib1g-dev libffi-dev libssl-dev
+          # wkhtmltopdf was dropped from Ubuntu's own repos after jammy
+          # (runner evidence 2026-11-26: "Package 'wkhtmltopdf' has no
+          # installation candidate", exit 100, job died before Odoo even
+          # started). Install the official wkhtmltopdf packaging build
+          # (bundled patched Qt) instead; --force-depends fallback covers
+          # distros whose libssl3 was renamed (t64 transition) — the
+          # SONAME the binary loads is identical.
+          curl -fsSL -o /tmp/wkhtmltox.deb \
+            https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-2/wkhtmltox_0.12.6.1-2.jammy_amd64.deb
+          sudo apt-get install -y /tmp/wkhtmltox.deb || \
+            sudo dpkg -i --force-depends /tmp/wkhtmltox.deb
+          wkhtmltopdf --version
+
+      - name: Fetch Odoo 19.0 source
+        run: git clone --depth 1 --branch 19.0 https://github.com/odoo/odoo.git odoo19
+
+      - name: Python dependencies
+        run: pip install -r odoo19/requirements.txt
+
+      - name: Write CI config
+        run: |
+          cat > ci.conf <<EOF
+          [options]
+          addons_path = ${{ github.workspace }}/odoo-dev/custom-addons,${{ github.workspace }}/odoo19/addons
+          db_host = 127.0.0.1
+          db_port = 5432
+          db_user = odoo
+          db_password = odoo_ci_pw
+          http_port = 8069
+          data_dir = ${{ github.workspace }}/.odoo-data
+          EOF
+          sed 's/http_port = 8069/http_port = 8071/' ci.conf > ci-test.conf
+
+      - name: "Gate 1 — language first, then plain install (DB ci_gate)"
+        run: |
+          python odoo19/odoo-bin -c ci.conf -d ci_gate \
+            -i base --load-language=ar_001 --stop-after-init \
+            > gate_lang.log 2>&1
+          printf "env['res.lang']._activate_lang('en_US')\nenv.cr.commit()\n" | \
+            python odoo19/odoo-bin -c ci.conf -d ci_gate shell --no-http \
+            > gate_activate_en.log 2>&1
+          python odoo19/odoo-bin -c ci.conf -d ci_gate \
+            -i "$ADDONS" --stop-after-init > gate_install.log 2>&1 || true
+          if grep -E " (ERROR|CRITICAL) " gate_install.log; then
+            echo "::error::install log contains ERROR/CRITICAL"; exit 1
+          fi
+          grep -c "Module .* loaded" gate_install.log || true
+
+      - name: "Gate 2 — full test suite (fresh DB ci_tests)"
+        run: |
+          python odoo19/odoo-bin -c ci.conf -d ci_tests \
+            -i base --load-language=ar_001 --stop-after-init \
+            > test_lang.log 2>&1
+          printf "env['res.lang']._activate_lang('en_US')\nenv.cr.commit()\n" | \
+            python odoo19/odoo-bin -c ci.conf -d ci_tests shell --no-http \
+            > test_activate_en.log 2>&1
+          python odoo19/odoo-bin -c ci.conf -d ci_tests \
+            -i "$ADDONS" --stop-after-init > test_install.log 2>&1 || true
+          if grep -E " (ERROR|CRITICAL) " test_install.log; then
+            echo "::error::test-db install log contains ERROR/CRITICAL"; exit 1
+          fi
+          # report.url -> the rendering server started below (PDF tests)
+          PGPASSWORD=odoo_ci_pw psql -h 127.0.0.1 -U odoo -d ci_tests -c \
+            "INSERT INTO ir_config_parameter (key, value, create_uid, write_uid, create_date, write_date)
+             VALUES ('report.url', 'http://127.0.0.1:8069', 1, 1, now(), now())
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;"
+          nohup python odoo19/odoo-bin -c ci.conf -d ci_tests \
+            > render_server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8069/web/version && break || sleep 4
+          done
+          # Scoped update of ONLY the 29 custom addons: exactly the local
+          # gate's combined run (an unscoped -u all would also execute the
+          # entire Odoo core test suite — thousands of tests).
+          python odoo19/odoo-bin -c ci-test.conf -d ci_tests \
+            -u "$ADDONS" --test-enable --stop-after-init \
+            > gate_tests.log 2>&1 || true
+          tail -5 gate_tests.log
+          grep -E "[0-9]+ failed, [0-9]+ error" gate_tests.log | tail -1
+          if ! grep -qE "0 failed, 0 error" gate_tests.log; then
+            echo "::error::test suite is not fully green"; exit 1
+          fi
+
+      - name: Upload gate logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: odoo-gate-logs
+          path: |
+            gate_lang.log
+            gate_install.log
+            test_lang.log
+            test_install.log
+            gate_tests.log
+            render_server.log

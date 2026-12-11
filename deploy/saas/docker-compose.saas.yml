@@ -1,0 +1,80 @@
+# OdooESY — SaaS stack: ONE Odoo + ONE PostgreSQL + ONE TLS proxy.
+# Separate DATABASE per tenant inside the single PostgreSQL; tenant DBs
+# are created by tools/saas/provision_tenant.py, never by hand and never
+# through the web database manager (list_db = False).
+#
+# Usage:
+#   cp deploy/saas/.env.saas.example .env.saas   # fill real secrets
+#   docker compose -f deploy/saas/docker-compose.saas.yml --env-file .env.saas up -d
+#
+# The proxy (Caddy by default) is the only published service. Odoo binds
+# to the compose network only; PostgreSQL is not published at all.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      # POSTGRES_USER is the OPERATOR superuser (pre-creates tenant
+      # databases, owns nothing Odoo touches). Odoo itself connects as
+      # the restricted odoo_app role created by initdb/ (NOSUPERUSER,
+      # NOCREATEDB) — see initdb/01-odoo-app-role.sql.
+      POSTGRES_USER: ${POSTGRES_USER:-odoo_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.saas}
+      ODOO_PG_PASSWORD: ${ODOO_PG_PASSWORD:?set ODOO_PG_PASSWORD in .env.saas}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - saas-db-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    restart: unless-stopped
+    # No ports: PostgreSQL is reachable only inside the compose network.
+
+  web:
+    # Tree Dockerfile = odoo:19.0 + html2text (needed by
+    # odoo_whatsapp_integration); same image as the per-client stack.
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: odoo-esy-web:19.0
+    depends_on:
+      - db
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: odoo_app
+      PASSWORD: ${ODOO_PG_PASSWORD:?set ODOO_PG_PASSWORD in .env.saas}
+      # Odoo 19 reads ODOO_<OPTION> env vars; env beats the conf file, so
+      # the master password lives ONLY here (from .env.saas), never in
+      # odoo-saas.conf.
+      ODOO_ADMIN_PASSWD: ${ODOO_ADMIN_PASSWD:?set ODOO_ADMIN_PASSWD in .env.saas}
+    volumes:
+      - ../../odoo-dev/custom-addons:/mnt/extra-addons:ro
+      - ./odoo-saas.conf:/etc/odoo/odoo.conf:ro
+      - saas-web-data:/var/lib/odoo
+    command: odoo -c /etc/odoo/odoo.conf
+    restart: unless-stopped
+    # No ports: only the proxy talks to Odoo.
+
+  proxy:
+    # Caddy + rate-limit plugin (stock Caddy cannot rate-limit /web/login).
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
+    image: odoo-esy-caddy:2
+    depends_on:
+      - web
+    environment:
+      SAAS_BASE_DOMAIN: ${SAAS_BASE_DOMAIN:-odooesy.com}
+    ports:
+      - "${SAAS_HTTP_PORT:-80}:80"
+      - "${SAAS_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - saas-caddy-data:/data
+      - saas-caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  saas-db-data:
+  saas-web-data:
+  saas-caddy-data:
+  saas-caddy-config:

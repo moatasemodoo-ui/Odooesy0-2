@@ -1,0 +1,8 @@
+# Caddy with the rate-limit plugin (mholt/caddy-ratelimit) — stock Caddy
+# has no rate limiting, and /web/login MUST be rate-limited in SaaS mode.
+# Build is done once by docker compose (needs network at build time).
+FROM caddy:2-builder AS builder
+RUN xcaddy build --with github.com/mholt/caddy-ratelimit
+
+FROM caddy:2
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy

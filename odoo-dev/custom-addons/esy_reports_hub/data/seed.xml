@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- ================================================================
+         Reports Hub registry seed — phase 1 (from the verified reports
+         inventory, 2026-12-01). Each entry only POINTS at the original
+         action by XML ID; nothing here re-implements a report. Entries
+         whose owning module is absent from a database simply never
+         resolve, so their cards never appear there.
+         ================================================================ -->
+
+    <!-- Sectors -->
+    <record id="sector_accounting" model="esy.report.sector">
+        <field name="name">المحاسبة والمالية</field>
+        <field name="sequence">10</field>
+        <field name="icon">fa fa-book</field>
+    </record>
+    <record id="sector_sales" model="esy.report.sector">
+        <field name="name">المبيعات والمشتريات ونقطة البيع</field>
+        <field name="sequence">20</field>
+        <field name="icon">fa fa-shopping-cart</field>
+    </record>
+    <record id="sector_inventory" model="esy.report.sector">
+        <field name="name">المخزون والمستودعات</field>
+        <field name="sequence">30</field>
+        <field name="icon">fa fa-cubes</field>
+    </record>
+    <record id="sector_farm" model="esy.report.sector">
+        <field name="name">المزرعة (الدواجن)</field>
+        <field name="sequence">40</field>
+        <field name="icon">fa fa-leaf</field>
+    </record>
+    <record id="sector_carpentry" model="esy.report.sector">
+        <field name="name">المنجرة</field>
+        <field name="sequence">50</field>
+        <field name="icon">fa fa-wrench</field>
+    </record>
+    <record id="sector_supermarket" model="esy.report.sector">
+        <field name="name">السوبر ماركت</field>
+        <field name="sequence">60</field>
+        <field name="icon">fa fa-shopping-basket</field>
+    </record>
+    <record id="sector_payroll" model="esy.report.sector">
+        <field name="name">الرواتب والموارد البشرية</field>
+        <field name="sequence">70</field>
+        <field name="icon">fa fa-money</field>
+    </record>
+    <record id="sector_whatsapp" model="esy.report.sector">
+        <field name="name">واتساب</field>
+        <field name="sequence">80</field>
+        <field name="icon">fa fa-whatsapp</field>
+    </record>
+    <record id="sector_documents" model="esy.report.sector">
+        <field name="name">المستندات</field>
+        <field name="sequence">90</field>
+        <field name="icon">fa fa-folder-open</field>
+    </record>
+    <record id="sector_travel" model="esy.report.sector">
+        <field name="name">السفر والسياحة</field>
+        <field name="sequence">100</field>
+        <field name="icon">fa fa-plane</field>
+    </record>
+    <record id="sector_procurement" model="esy.report.sector">
+        <field name="name">المشتريات الدولية</field>
+        <field name="sequence">110</field>
+        <field name="icon">fa fa-globe</field>
+    </record>
+    <record id="sector_realestate" model="esy.report.sector">
+        <field name="name">العقارات والإنشاءات</field>
+        <field name="sequence">120</field>
+        <field name="icon">fa fa-building</field>
+    </record>
+    <record id="sector_saas" model="esy.report.sector">
+        <field name="name">إدارة SaaS</field>
+        <field name="sequence">130</field>
+        <field name="icon">fa fa-cloud</field>
+    </record>
+
+    <!-- ================= المحاسبة والمالية (15) ================= -->
+    <record id="entry_acc_pnl" model="esy.report.entry">
+        <field name="name">قائمة الأرباح والخسائر</field>
+        <field name="description">إيرادات ومصروفات فترة محددة</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_pnl_action</field>
+    </record>
+    <record id="entry_acc_balance" model="esy.report.entry">
+        <field name="name">الميزانية العمومية</field>
+        <field name="description">الأصول والخصوم وحقوق الملكية</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_balance_action</field>
+    </record>
+    <record id="entry_acc_cashflow" model="esy.report.entry">
+        <field name="name">قائمة التدفقات النقدية</field>
+        <field name="description">حركة النقد الداخل والخارج</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_cash_flow_action</field>
+    </record>
+    <record id="entry_acc_trial_balance" model="esy.report.entry">
+        <field name="name">ميزان المراجعة</field>
+        <field name="description">أرصدة الحسابات مدينًا ودائنًا</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_trial_balance_action</field>
+    </record>
+    <record id="entry_acc_gl" model="esy.report.entry">
+        <field name="name">الأستاذ العام</field>
+        <field name="description">قيود كل حساب بالتفصيل</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">50</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_gl_action</field>
+    </record>
+    <record id="entry_acc_cash_bank" model="esy.report.entry">
+        <field name="name">دفتر النقد والبنوك</field>
+        <field name="description">حركات اليوميات النقدية والبنكية والمحافظ</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">60</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_cash_bank_book_action</field>
+    </record>
+    <record id="entry_acc_partner_ledger" model="esy.report.entry">
+        <field name="name">دفتر الشريك</field>
+        <field name="description">قيود الشركاء المفصّلة</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">70</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_partner_ledger_action</field>
+    </record>
+    <record id="entry_acc_customer_statement" model="esy.report.entry">
+        <field name="name">كشف حساب العميل</field>
+        <field name="description">فواتير العميل ومدفوعاته ورصيده الجاري — يُطبع ويُرسل واتساب</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">80</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_customer_statement_action</field>
+    </record>
+    <record id="entry_acc_vendor_statement" model="esy.report.entry">
+        <field name="name">كشف حساب المورّد</field>
+        <field name="description">فواتير المورّد ومدفوعاته ورصيده الجاري</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">90</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_vendor_statement_action</field>
+    </record>
+    <record id="entry_acc_aged_rec" model="esy.report.entry">
+        <field name="name">الذمم المدينة المُعمّرة</field>
+        <field name="description">مستحقات العملاء بحسب أعمارها</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">100</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_aged_rec_action</field>
+    </record>
+    <record id="entry_acc_aged_pay" model="esy.report.entry">
+        <field name="name">الذمم الدائنة المُعمّرة</field>
+        <field name="description">مستحقات الموردين بحسب أعمارها</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">110</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_aged_pay_action</field>
+    </record>
+    <record id="entry_acc_tax" model="esy.report.entry">
+        <field name="name">تقرير الضرائب</field>
+        <field name="description">ضرائب الفترة بحسب النوع</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">120</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_tax_action</field>
+    </record>
+    <record id="entry_acc_executive" model="esy.report.entry">
+        <field name="name">الملخص التنفيذي</field>
+        <field name="description">مؤشرات مالية عليا في صفحة واحدة</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">130</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_executive_action</field>
+    </record>
+    <record id="entry_acc_followup" model="esy.report.entry">
+        <field name="name">تقرير المتابعة (التحصيل)</field>
+        <field name="description">العملاء المتأخرون ومستويات المتابعة</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">140</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_followup_partner_action</field>
+    </record>
+    <record id="entry_acc_assets" model="esy.report.entry">
+        <field name="name">جدول إهلاك الأصول</field>
+        <field name="description">إهلاك الأصول عبر الفترات</field>
+        <field name="sector_id" ref="sector_accounting"/>
+        <field name="sequence">150</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_asset_dep_line_action</field>
+    </record>
+
+    <!-- ============ المبيعات والمشتريات ونقطة البيع (3) ============ -->
+    <record id="entry_sales_analysis" model="esy.report.entry">
+        <field name="name">تحليل المبيعات</field>
+        <field name="description">المبيعات بحسب المنتج والعميل والفترة</field>
+        <field name="sector_id" ref="sector_sales"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">sale.action_order_report_all</field>
+    </record>
+    <record id="entry_purchase_analysis" model="esy.report.entry">
+        <field name="name">تحليل المشتريات</field>
+        <field name="description">المشتريات بحسب المنتج والمورّد</field>
+        <field name="sector_id" ref="sector_sales"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">purchase.action_purchase_order_report_all</field>
+    </record>
+    <record id="entry_pos_analysis" model="esy.report.entry">
+        <field name="name">تحليل طلبات نقطة البيع</field>
+        <field name="description">مبيعات الجلسات والأصناف والدفع</field>
+        <field name="sector_id" ref="sector_sales"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">point_of_sale.action_report_pos_order_all</field>
+    </record>
+
+    <!-- ================= المخزون والمستودعات (4) ================= -->
+    <record id="entry_stock_moves" model="esy.report.entry">
+        <field name="name">حركة المخزون</field>
+        <field name="description">سجلّ كل حركات المخزون (سطور الحركة)</field>
+        <field name="sector_id" ref="sector_inventory"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">stock.stock_move_line_action</field>
+    </record>
+    <record id="entry_stock_forecast" model="esy.report.entry">
+        <field name="name">التنبؤ بالمخزون</field>
+        <field name="description">الكميات المتوقعة للمنتجات</field>
+        <field name="sector_id" ref="sector_inventory"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">stock.stock_forecasted_product_template_action</field>
+    </record>
+    <record id="entry_stock_physical_count" model="esy.report.entry">
+        <field name="name">الجرد الفعلي</field>
+        <field name="description">محاضر جرد المخزون الفعلي وفروقاته</field>
+        <field name="sector_id" ref="sector_inventory"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">warehouse_physical_count.action_warehouse_physical_count</field>
+    </record>
+    <record id="entry_stock_valuation" model="esy.report.entry">
+        <field name="name">تقييم المخزون</field>
+        <field name="description">قيمة المخزون الحالية بحسب المنتجات</field>
+        <field name="sector_id" ref="sector_inventory"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">stock_account.action_report_stock_valuation</field>
+    </record>
+
+    <!-- ================= المزرعة — الدواجن (6) ================= -->
+    <record id="entry_farm_dashboard" model="esy.report.entry">
+        <field name="name">لوحة مؤشرات المزرعة</field>
+        <field name="description">مؤشرات العنابر والدفعات في نظرة واحدة</field>
+        <field name="sector_id" ref="sector_farm"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">poultry_farm.action_poultry_dashboard</field>
+    </record>
+    <record id="entry_farm_daily_logs" model="esy.report.entry">
+        <field name="name">السجل اليومي</field>
+        <field name="description">نافق وعلف وماء وحرارة وبيض لكل دفعة</field>
+        <field name="sector_id" ref="sector_farm"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">poultry_farm.action_poultry_daily_logs</field>
+    </record>
+    <record id="entry_farm_stock_moves" model="esy.report.entry">
+        <field name="name">حركة مخزون المزرعة</field>
+        <field name="description">حركات العلف والأدوية واللقاحات والبيض بين المستودع والمزرعة</field>
+        <field name="sector_id" ref="sector_farm"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">esy_reports_hub.action_farm_stock_moves</field>
+    </record>
+    <record id="entry_farm_flock_pl" model="esy.report.entry">
+        <field name="name">أرباح وخسائر الدفعة (PDF)</field>
+        <field name="description">تكلفة وربح كل دفعة في تقرير مطبوع</field>
+        <field name="sector_id" ref="sector_farm"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">poultry_farm.action_report_flock</field>
+    </record>
+    <record id="entry_farm_vaccination" model="esy.report.entry">
+        <field name="name">برنامج التحصينات</field>
+        <field name="description">برامج التحصين المجدولة للدفعات</field>
+        <field name="sector_id" ref="sector_farm"/>
+        <field name="sequence">50</field>
+        <field name="action_xmlid">poultry_farm.action_poultry_programs</field>
+    </record>
+    <record id="entry_farm_feed_forecast" model="esy.report.entry">
+        <field name="name">توقع احتياج العلف</field>
+        <field name="description">احتياج العلف المتوقع للدفعات القائمة</field>
+        <field name="sector_id" ref="sector_farm"/>
+        <field name="sequence">60</field>
+        <field name="action_xmlid">poultry_farm.action_poultry_feed_forecast</field>
+    </record>
+
+    <!-- ================= المنجرة (4) ================= -->
+    <record id="entry_carp_orders" model="esy.report.entry">
+        <field name="name">تقرير حالة الطلب</field>
+        <field name="description">طلبات الورشة ومراحل تنفيذها</field>
+        <field name="sector_id" ref="sector_carpentry"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">carpentry_workshop.carpentry_order_action</field>
+    </record>
+    <record id="entry_carp_materials" model="esy.report.entry">
+        <field name="name">سجل استهلاك المواد</field>
+        <field name="description">خامات الورشة وحركاتها واستهلاكها</field>
+        <field name="sector_id" ref="sector_carpentry"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">carpentry_workshop.carpentry_material_action</field>
+    </record>
+    <record id="entry_carp_statement" model="esy.report.entry">
+        <field name="name">كشف حساب عميل الورشة</field>
+        <field name="description">كشف الحساب الموحّد لعملاء الورشة</field>
+        <field name="sector_id" ref="sector_carpentry"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_customer_statement_action</field>
+    </record>
+    <record id="entry_carp_production" model="esy.report.entry">
+        <field name="name">تقرير إنتاج الورشة</field>
+        <field name="description">خطة إنتاج الورشة ومهامها</field>
+        <field name="sector_id" ref="sector_carpentry"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">carpentry_workshop.carpentry_task_action</field>
+    </record>
+
+    <!-- ================= السوبر ماركت (4) ================= -->
+    <record id="entry_sm_expiry" model="esy.report.entry">
+        <field name="name">الأصناف القريبة من الانتهاء</field>
+        <field name="description">أصناف شارفت صلاحيتها على الانتهاء</field>
+        <field name="sector_id" ref="sector_supermarket"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">supermarket_management.action_supermarket_expiry_board</field>
+    </record>
+    <record id="entry_sm_debt" model="esy.report.entry">
+        <field name="name">دفتر الديون</field>
+        <field name="description">ديون العملاء الآجلة وأعمارها</field>
+        <field name="sector_id" ref="sector_supermarket"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">supermarket_management.action_supermarket_debt_book</field>
+    </record>
+    <record id="entry_sm_price_update" model="esy.report.entry">
+        <field name="name">تحديث الأسعار من فاتورة مورد</field>
+        <field name="description">افتح فاتورة مورّد واضغط زر تحديث الأسعار فيها</field>
+        <field name="sector_id" ref="sector_supermarket"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">account.action_move_in_invoice_type</field>
+    </record>
+    <record id="entry_sm_statement" model="esy.report.entry">
+        <field name="name">كشف حساب العميل</field>
+        <field name="description">كشف الحساب الموحّد لعملاء المتجر</field>
+        <field name="sector_id" ref="sector_supermarket"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">flousflow_accounting.flousflow_account_report_customer_statement_action</field>
+    </record>
+
+    <!-- ============ الرواتب والموارد البشرية (5) ============ -->
+    <record id="entry_pay_monthly" model="esy.report.entry">
+        <field name="name">كشف الرواتب الشهري</field>
+        <field name="description">رواتب الشهر لكل الموظفين</field>
+        <field name="sector_id" ref="sector_payroll"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">mohammed_hr.action_mhr_report_payslips</field>
+    </record>
+    <record id="entry_pay_summary" model="esy.report.entry">
+        <field name="name">ملخص الرواتب</field>
+        <field name="description">تقرير تسليم الرواتب وما صُرف منها</field>
+        <field name="sector_id" ref="sector_payroll"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">mohammed_hr.action_mhr_report_payments</field>
+    </record>
+    <record id="entry_pay_payslip_pdf" model="esy.report.entry">
+        <field name="name">قسيمة الراتب (PDF)</field>
+        <field name="description">قسيمة راتب كل موظف بصيغة مطبوعة</field>
+        <field name="sector_id" ref="sector_payroll"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">mohammed_hr.action_report_mhr_payslip</field>
+    </record>
+    <record id="entry_pay_attendance" model="esy.report.entry">
+        <field name="name">الحضور والانصراف</field>
+        <field name="description">سجل حضور الموظفين وانصرافهم</field>
+        <field name="sector_id" ref="sector_payroll"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">mohammed_hr.action_mhr_attendances</field>
+    </record>
+    <record id="entry_pay_leaves" model="esy.report.entry">
+        <field name="name">الإجازات والمغادرات</field>
+        <field name="description">طلبات الإجازة والمغادرة وحالتها</field>
+        <field name="sector_id" ref="sector_payroll"/>
+        <field name="sequence">50</field>
+        <field name="action_xmlid">mohammed_hr.action_mhr_leaves</field>
+    </record>
+
+    <!-- ================= واتساب (1) ================= -->
+    <record id="entry_wa_conversations" model="esy.report.entry">
+        <field name="name">محادثات واتساب</field>
+        <field name="description">سجلّ محادثات واتساب وحالتها</field>
+        <field name="sector_id" ref="sector_whatsapp"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">flousflow_whatsapp.action_whatsapp_conversations</field>
+    </record>
+
+    <!-- ================= المستندات (1) ================= -->
+    <record id="entry_docs_register" model="esy.report.entry">
+        <field name="name">سجلّ المستندات</field>
+        <field name="description">كل مستندات الشركة ومجلداتها ووسومها</field>
+        <field name="sector_id" ref="sector_documents"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">esy_documents.action_esy_document</field>
+    </record>
+
+    <!-- ================= السفر والسياحة (2) ================= -->
+    <record id="entry_travel_sales" model="esy.report.entry">
+        <field name="name">تقرير الحجوزات والمبيعات</field>
+        <field name="description">تحليل حجوزات ومبيعات السفر</field>
+        <field name="sector_id" ref="sector_travel"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">travel_tourism.action_travel_booking_report</field>
+    </record>
+    <record id="entry_travel_booking_pdf" model="esy.report.entry">
+        <field name="name">تقرير الحجز (PDF)</field>
+        <field name="description">مستند الحجز وبرنامج الرحلة بصيغة مطبوعة</field>
+        <field name="sector_id" ref="sector_travel"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">travel_tourism.action_report_travel_booking</field>
+    </record>
+
+    <!-- ================= المشتريات الدولية (2) ================= -->
+    <record id="entry_proc_deals" model="esy.report.entry">
+        <field name="name">تحليل الصفقات</field>
+        <field name="description">تحليل صفقات الشراء الدولية</field>
+        <field name="sector_id" ref="sector_procurement"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">international_procurement.action_international_deal_reports</field>
+    </record>
+    <record id="entry_proc_lc" model="esy.report.entry">
+        <field name="name">كشف الاعتمادات المستندية</field>
+        <field name="description">كل الاعتمادات المستندية ومبالغها وحالتها</field>
+        <field name="sector_id" ref="sector_procurement"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">international_procurement.action_international_lc</field>
+    </record>
+
+    <!-- ================= العقارات والإنشاءات (2) ================= -->
+    <record id="entry_re_costs" model="esy.report.entry">
+        <field name="name">تحليل تكاليف المشاريع</field>
+        <field name="description">تكاليف مشاريع الإنشاء بندًا بندًا</field>
+        <field name="sector_id" ref="sector_realestate"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">construction_real_estate.action_construction_cost_report</field>
+    </record>
+    <record id="entry_re_contracts" model="esy.report.entry">
+        <field name="name">تقرير العقود والإيرادات</field>
+        <field name="description">عقود العقارات وإيراداتها</field>
+        <field name="sector_id" ref="sector_realestate"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">construction_real_estate.action_contract_report</field>
+    </record>
+
+    <!-- ================= إدارة SaaS (4) ================= -->
+    <record id="entry_saas_operations" model="esy.report.entry">
+        <field name="name">سجلّ العمليات</field>
+        <field name="description">عمليات التوفير والمزامنة على المستأجرين</field>
+        <field name="sector_id" ref="sector_saas"/>
+        <field name="sequence">10</field>
+        <field name="action_xmlid">esy_saas_manager.action_operation</field>
+    </record>
+    <record id="entry_saas_tenants" model="esy.report.entry">
+        <field name="name">حالة العملاء (المستأجرون)</field>
+        <field name="description">المستأجرون وباقاتهم وحالة اشتراكاتهم</field>
+        <field name="sector_id" ref="sector_saas"/>
+        <field name="sequence">20</field>
+        <field name="action_xmlid">esy_saas_manager.action_tenant</field>
+    </record>
+    <record id="entry_saas_subscriptions" model="esy.report.entry">
+        <field name="name">الاشتراكات</field>
+        <field name="description">اشتراكات العملاء وباقاتهم</field>
+        <field name="sector_id" ref="sector_saas"/>
+        <field name="sequence">30</field>
+        <field name="action_xmlid">esy_saas_billing.action_subscription</field>
+    </record>
+    <record id="entry_saas_periods" model="esy.report.entry">
+        <field name="name">فترات الفوترة</field>
+        <field name="description">فترات فوترة الاشتراكات وحالتها</field>
+        <field name="sector_id" ref="sector_saas"/>
+        <field name="sequence">40</field>
+        <field name="action_xmlid">esy_saas_billing.action_period</field>
+    </record>
+</odoo>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Maintained-fork addition (19.0.1.1.0): the cost summary also
+         lives on the STANDARD manufacturing-order form and the
+         work-order form, not only in the dedicated analysis views.
+         The dedicated lists/menus from the original delivery are
+         unchanged. -->
+
+    <record id="view_mcc_production_form_inherit" model="ir.ui.view">
+        <field name="name">mcc.production.form.inherit</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Cost Control" name="mcc_cost_control">
+                    <group>
+                        <group string="Material">
+                            <field name="mcc_planned_material_cost"/>
+                            <field name="mcc_actual_material_cost"/>
+                        </group>
+                        <group string="Labor">
+                            <field name="mcc_standard_labor_cost"/>
+                            <field name="mcc_actual_labor_cost"/>
+                            <field name="mcc_labor_variance"/>
+                        </group>
+                        <group string="Totals &amp; Valuation">
+                            <field name="mcc_actual_total_cost"/>
+                            <field name="mcc_actual_unit_cost"/>
+                            <field name="mcc_cost_variance"/>
+                            <field name="mcc_output_valuation"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mcc_workorder_form_inherit" model="ir.ui.view">
+        <field name="name">mcc.workorder.form.inherit</field>
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="after">
+                <group string="Cost Control" name="mcc_costs">
+                    <field name="mcc_standard_duration_hours"/>
+                    <field name="mcc_actual_duration_hours"/>
+                    <field name="mcc_hourly_rate"/>
+                    <field name="mcc_standard_labor_cost"/>
+                    <field name="mcc_actual_labor_cost"/>
+                    <field name="mcc_time_variance_hours"/>
+                    <field name="mcc_labor_variance"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

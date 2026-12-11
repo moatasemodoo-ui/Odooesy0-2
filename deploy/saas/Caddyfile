@@ -1,0 +1,84 @@
+# OdooESY SaaS — Caddy reverse proxy (automatic HTTPS).
+#
+# Routing: every <tenant>.{$SAAS_BASE_DOMAIN} goes to the single Odoo
+# service; Odoo's dbfilter (^%d$) picks the database named after the
+# subdomain. The control panel is just another subdomain: control.<domain>
+# -> database "control" (esy_saas_manager).
+#
+# WILDCARD CERTIFICATE: a *.<domain> certificate needs the DNS-01
+# challenge, which requires a Caddy build with your DNS provider's plugin
+# (same xcaddy approach as Dockerfile.caddy). If you cannot build that,
+# either (a) add one site block per tenant (copy the block below with the
+# tenant's full hostname — Caddy then gets per-host HTTP-01 certs), or
+# (b) use on-demand TLS. Do NOT serve tenants over plain HTTP.
+#
+# This file expects the rate-limit plugin (see Dockerfile.caddy).
+
+{
+	# Provider contact for Let's Encrypt expiry notices.
+	email ops@{$SAAS_BASE_DOMAIN}
+}
+
+*.{$SAAS_BASE_DOMAIN} {
+	# --- Security headers (all responses) ---
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# --- Login rate limiting: 10 attempts / minute / IP on the login
+	# endpoint only (brute-force brake; normal users never notice).
+	@logins {
+		path /web/login
+		method POST
+	}
+	rate_limit @logins {
+		zone login {
+			key {remote_host}
+			events 10
+			window 1m
+		}
+	}
+
+	# --- Hard block: database manager/selector endpoints are NEVER
+	# reachable through the proxy. (Odoo 19 with list_db=False still
+	# renders an empty shell page for these URLs — it leaks no database
+	# names and every operation needs the master password — but the
+	# SaaS posture is to not expose the surface at all. Tenants are
+	# pinned to their database by subdomain, so nothing legitimate
+	# needs these paths; note the official mobile app's database
+	# discovery also uses them, so mobile users must enter their
+	# tenant URL manually.)
+	@dbmgr path /web/database/*
+	handle @dbmgr {
+		respond "Not found" 404
+	}
+
+	# Longpolling / websocket traffic.
+	@longpolling path /websocket*
+	handle @longpolling {
+		reverse_proxy web:8069
+	}
+
+	handle {
+		reverse_proxy web:8069 {
+			header_up X-Forwarded-Host {host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Optional hard block of the RPC surfaces for tenants that never use
+	# external integrations (API keys / mobile apps DO use them — the
+	# agent's login enforcement covers RPC logins too, so leaving them
+	# open is the default):
+	# @rpc path /xmlrpc/* /jsonrpc
+	# handle @rpc { respond "Not found" 404 }
+
+	log {
+		output file /var/log/caddy/access.log
+		format json
+	}
+}

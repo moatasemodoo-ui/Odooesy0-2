@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.env
+**/whatsapp-session/
+**/session-odoo19/
+node_modules/
+*.key
+*.dump
+*.sql
+.wwebjs_cache/
+*.zip
+backup/
+*.bak
+*.orig
+
+.env.*
+!.env.example
+*.pem
+
+# --- Ready additions (Phase 4) ---
+**/filestore/
+backups/
+*.po~
+.github/*.local
+
+# --- Push-time additions (Final Phase) ---
+# Build workspace: local test confs, werkzeug sessions, server data.
+# Contains only local dummy credentials, but must never be committed.
+runtime/
+# Verification evidence: gate logs, screenshots, sample printouts.
+evidence/

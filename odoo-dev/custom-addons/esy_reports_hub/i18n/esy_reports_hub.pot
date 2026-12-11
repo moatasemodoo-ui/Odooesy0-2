@@ -1,0 +1,242 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* esy_reports_hub
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-01 13:08+0000\n"
+"PO-Revision-Date: 2026-12-01 13:08+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_kanban
+msgid "<i class=\"fa fa-external-link me-1\"/>فتح التقرير"
+msgstr ""
+
+#. module: esy_reports_hub
+#. odoo-python
+#: code:addons/esy_reports_hub/models/report_entry.py:0
+msgid "<p class=\"o_view_nocontent_smiling_face\">اختر سجلًا ثم اطبعه من قائمة «طباعة» في الأعلى للحصول على التقرير بصيغة PDF.</p>"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__action_kind
+msgid "Action Kind"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__action_xmlid
+msgid "Action XML ID"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__active
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__active
+msgid "Active"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__available
+msgid "Available for Current User"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__create_uid
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__create_date
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__description
+msgid "Description"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__display_name
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,help:esy_reports_hub.field_esy_report_sector__icon
+msgid "Font Awesome class shown on the hub cards of this sector."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,help:esy_reports_hub.field_esy_report_entry__action_xmlid
+msgid "Full XML ID of the original action this card opens, e.g. sale.action_order_report_all. If the module that owns the action is not installed, the card never appears."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__id
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__id
+msgid "ID"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__icon
+msgid "Icon"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__write_uid
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__write_date
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__name
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__name
+msgid "Name"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model,name:esy_reports_hub.model_esy_report_entry
+msgid "Reports Hub Entry"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model,name:esy_reports_hub.model_esy_report_sector
+msgid "Reports Hub Sector"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__sector_id
+msgid "Sector"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__sequence
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_sector__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,field_description:esy_reports_hub.field_esy_report_entry__target_model
+msgid "Target Model"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,help:esy_reports_hub.field_esy_report_entry__available
+msgid "True when the current user can actually open the target action: it exists in this database, its groups (if any) include the user, and the user can read its model."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.model.fields,help:esy_reports_hub.field_esy_report_entry__action_kind
+msgid "window / report / client, from the resolved action record."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.ui.menu,name:esy_reports_hub.menu_esy_reports_admin
+msgid "إدارة المركز"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_form_admin
+msgid "إدخال تقرير"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.actions.act_window,name:esy_reports_hub.action_esy_report_entries_admin
+#: model:ir.ui.menu,name:esy_reports_hub.menu_esy_reports_entries
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_list_admin
+msgid "إدخالات التقارير"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_form_admin
+msgid "البطاقة تظهر للمستخدم فقط إذا كان الإجراء موجودًا في\n                        قاعدة البيانات وكان المستخدم يملك حق فتحه أصلًا؛\n                        المركز لا يمنح أي صلاحية."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.actions.act_window,name:esy_reports_hub.action_esy_reports_hub
+#: model:ir.ui.menu,name:esy_reports_hub.menu_esy_reports_root
+msgid "التقارير"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_search
+msgid "القطاع"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.ui.menu,name:esy_reports_hub.menu_esy_reports_sectors
+msgid "القطاعات"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.actions.act_window,help:esy_reports_hub.action_esy_reports_hub
+msgid "تظهر هنا فقط التقارير التي تملك صلاحية الوصول إليها في النظام."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.actions.act_window,name:esy_reports_hub.action_farm_stock_moves
+msgid "حركة مخزون المزرعة"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_form_admin
+msgid "غير نشط"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_sector_form_admin
+msgid "قطاع تقارير"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.actions.act_window,name:esy_reports_hub.action_esy_report_sectors_admin
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_sector_list_admin
+msgid "قطاعات التقارير"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.ui.menu,name:esy_reports_hub.menu_esy_reports_all
+msgid "كل التقارير"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.actions.act_window,help:esy_reports_hub.action_esy_reports_hub
+msgid "لا تقارير متاحة لحسابك بعد"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.actions.act_window,help:esy_reports_hub.action_farm_stock_moves
+msgid "لا حركات مخزون للمزرعة بعد — ستظهر هنا حركات السجل اليومي (علف وأدوية ولقاحات وبيض) فور تسجيلها."
+msgstr ""
+
+#. module: esy_reports_hub
+#: model:ir.actions.server,name:esy_reports_hub.action_esy_reports_resync
+#: model:ir.ui.menu,name:esy_reports_hub.menu_esy_reports_resync_item
+msgid "مزامنة إجراء مخزون المزرعة"
+msgstr ""
+
+#. module: esy_reports_hub
+#: model_terms:ir.ui.view,arch_db:esy_reports_hub.view_esy_report_entry_kanban
+msgid "نوع التقرير"
+msgstr ""
+
+#. module: esy_reports_hub
+#. odoo-python
+#: code:addons/esy_reports_hub/models/report_entry.py:0
+msgid "هذا التقرير غير متاح لحسابك."
+msgstr ""

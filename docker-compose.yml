@@ -1,0 +1,129 @@
+# Odoo.Esy — production compose file (single client, dedicated database)
+#
+# Usage (see README-INSTALL.md):
+#   cp .env.example .env     # then fill in REAL secrets, never commit .env
+#   docker compose up -d --build
+#
+# ALL secrets come from environment variables (${...}) — there are NO
+# hard-coded passwords in this file. If a variable is missing, Compose
+# fails loudly instead of silently using a default.
+#
+# Services:
+#   web       Odoo 19.0 (official image) + Odoo.Esy custom addons
+#   db        PostgreSQL 16 (dedicated database per client)
+#   connector External Baileys WhatsApp connector (separate repo/service)
+#             The connector is an outbound-only client: it calls Odoo's
+#             HMAC-signed /flousflow/whatsapp/v1/* endpoints. It has NO
+#             HTTP server, no listening port and no /health endpoint
+#             (verified 2026-11-24 from its src/index.js). Its image is
+#             NOT published: build it from the connector repo
+#             (FlousFlow/flousflow_whatsapp_connector) — see
+#             README-INSTALL.md, section "WhatsApp connector".
+#
+# DEPLOYMENT MODELS — same files, two ways to run (see README-INSTALL.md):
+#   (a) CLOUD / subscription: one Compose project per client
+#       (separate directory copy, or COMPOSE_PROJECT_NAME=<client-slug>),
+#       each with its own .env, volumes and dedicated database.
+#   (b) ON-PREMISE: the identical files on the client's own server.
+#   Nothing in this file is cloud-only or on-premise-only; the difference
+#   is who owns the host, the domain/TLS termination and the backups.
+
+name: odoo-esy
+
+services:
+  web:
+    image: odoo:19.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ODOO_HTTP_PORT:-8069}:8069"
+    environment:
+      HOST: db
+      PORT: "5432"
+      USER: ${POSTGRES_USER}
+      PASSWORD: ${POSTGRES_PASSWORD}
+      ODOO_ADMIN_PASSWD: ${ODOO_ADMIN_PASSWD}
+      FLOUSFLOW_WHATSAPP_CONNECTOR_SECRET: ${FLOUSFLOW_WHATSAPP_CONNECTOR_SECRET}
+      # Master password for /web/database/manager. Odoo 19 reads ODOO_<OPTION>
+      # env vars and env beats the config file, so this supplies admin_passwd
+      # (odoo.conf must NOT contain an admin_passwd line — Odoo does not
+      # expand ${VAR} there). The db_* values above are also the PRIMARY
+      # source: the official image entrypoint passes them to Odoo whenever
+      # odoo.conf has no db_host/db_port/db_user/db_password lines.
+      # HMAC secret shared with the WhatsApp connector: the module reads it
+      # from this env var (controllers/signing.py) and rejects every signed
+      # request with 503/401 when it is missing or different from the
+      # connector's copy. It MUST be identical on both sides.
+    volumes:
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./odoo-dev/custom-addons:/mnt/extra-addons:ro
+      - odoo_data:/var/lib/odoo
+    command: ["odoo", "-c", "/etc/odoo/odoo.conf"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8069/web/version || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # The database name comes from ODOO_DB_NAME in .env (single source of
+      # truth, default odoo-esy): created here on first init and passed
+      # explicitly with -d at first install. See odoo.conf.
+      POSTGRES_DB: ${ODOO_DB_NAME:-odoo-esy}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${ODOO_DB_NAME:-odoo-esy}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    # No published port on purpose: the database is reachable only from
+    # inside the Compose network (service name "db"). Do NOT add a ports:
+    # mapping for db in production.
+
+  connector:
+    # Default: build from a local clone of the connector repo.
+    # Clone it first: git clone https://github.com/FlousFlow/flousflow_whatsapp_connector.git ./connector
+    # The image name below is only the tag applied to the locally built image.
+    # (Verified 2026-11-24: no published ghcr.io image exists — the connector
+    # repo has no release workflow and no tags. Do NOT rely on pulling it.)
+    build:
+      context: ./connector
+      dockerfile: Dockerfile
+    image: ${CONNECTOR_IMAGE:-flousflow-whatsapp-connector:local}
+    environment:
+      ODOO_BASE_URL: http://web:8069
+      FLOUSFLOW_WHATSAPP_CONNECTOR_SECRET: ${FLOUSFLOW_WHATSAPP_CONNECTOR_SECRET}
+      # Session keys, comma-separated, MUST match the connector_session_key
+      # of the numbers created in Odoo (WhatsApp Number form, Connector tab).
+      # Empty until the first number exists: the connector then exits with
+      # "No WhatsApp sessions configured" and restarts — expected at first
+      # boot. Set it in .env and recreate the connector to pair a number.
+      WHATSAPP_SESSIONS: ${WHATSAPP_SESSIONS:-}
+      # The SAME secret must be set in Odoo (Settings > FlousFlow WhatsApp,
+      # or the ir.config_parameter / env var the server reads). If the two
+      # sides disagree, every signed request is rejected with 401.
+    # No published port: the connector has NO HTTP server and listens on no
+    # port (verified 2026-11-24 from src/index.js — it is an outbound-only
+    # client to Odoo). The old 3100 publish and PORT variable were dead.
+    volumes:
+      - connector_data:/app/data
+    restart: unless-stopped
+    # No healthcheck: there is no /health endpoint in the connector, so an
+    # HTTP healthcheck would always fail. Verify the connector instead via
+    # `docker compose logs connector` (startup + session reads, no errors)
+    # and via the number status in Odoo turning to Connected after QR scan.
+    # Expected state after a healthy start is `running`, not `healthy`.
+
+volumes:
+  odoo_data:
+  postgres_data:
+  connector_data:

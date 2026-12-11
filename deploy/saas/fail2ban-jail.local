@@ -1,0 +1,22 @@
+# OdooESY SaaS — fail2ban jail for Odoo login failures.
+# Odoo logs every failed login ("Login failed for login:... from IP").
+# The proxy rate limit (10/min/IP) is the first brake; fail2ban adds a
+# longer ban for repeat offenders. Install on the SaaS host:
+#   cp deploy/saas/fail2ban-jail.local /etc/fail2ban/jail.d/odooesy.local
+#   systemctl restart fail2ban
+# Adjust logpath to your Odoo log location (compose: the web service
+# log file inside its data volume / journald).
+
+[odooesy-login]
+enabled  = true
+port     = http,https
+filter   = odooesy-login
+logpath  = /var/log/odoo/odoo-server.log
+maxretry = 10
+findtime = 600
+bantime  = 3600
+
+# Companion filter — create /etc/fail2ban/filter.d/odooesy-login.conf:
+#   [Definition]
+#   failregex = Login failed for login:.* from <HOST>
+#   ignoreregex =

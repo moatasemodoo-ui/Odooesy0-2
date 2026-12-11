@@ -1,0 +1,6 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: odoo-esy-web:19.0
